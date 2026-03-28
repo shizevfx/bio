@@ -22,7 +22,6 @@
             height: 100vh;
             font-family: 'Press Start 2P', monospace;
             background-color: var(--bg-color);
-            /* Retro grid pattern */
             background-image: 
                 linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
@@ -32,7 +31,6 @@
             color: var(--text-color);
         }
 
-        /* CRT Scanline Effect */
         .crt::before {
             content: " ";
             display: block;
@@ -48,7 +46,6 @@
             image-rendering: pixelated;
         }
 
-        /* Boot Screen */
         #boot-screen {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -68,11 +65,10 @@
             50% { opacity: 0; }
         }
 
-        /* Traverse Universe Overlay */
         #traverse-overlay {
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
-            z-index: 20000; /* Above absolutely everything */
+            z-index: 20000; 
             display: none;
             background-color: transparent;
             transition: background-color 1.5s ease-in-out;
@@ -89,7 +85,6 @@
         #traverse-overlay.show-void #traverse-canvas { opacity: 1; }
         #traverse-overlay.show-white #traverse-canvas { opacity: 0; }
 
-        /* Tutorial Animations */
         @keyframes float-sprite {
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-8px); }
@@ -98,7 +93,22 @@
             animation: float-sprite 2s ease-in-out infinite;
         }
 
-        /* Desktop Icons */
+        @keyframes cat-fly {
+            0% { transform: translate(-50%, 0) scale(2) rotate(0deg); opacity: 1; }
+            100% { transform: translate(calc(-50% + var(--tx)), var(--ty)) scale(var(--scale)) rotate(var(--rot)); opacity: 1; }
+        }
+        
+        .flying-cat {
+            position: fixed;
+            bottom: -50px;
+            left: 50%;
+            width: 32px;
+            height: 32px;
+            z-index: 30000;
+            animation: cat-fly 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+            pointer-events: none;
+        }
+
         .desktop-icon {
             position: absolute;
             display: flex;
@@ -137,13 +147,11 @@
             border: 1px dotted #fff;
         }
 
-        /* JRPG Style Windows */
         .pixel-window {
             position: absolute;
             top: 50%; left: 50%;
             transform: translate(-50%, -50%);
             background: var(--jrpg-blue);
-            /* Pixelated border effect using box-shadow */
             box-shadow: 
                 inset 4px 4px 0px rgba(255, 255, 255, 0.2),
                 inset -4px -4px 0px rgba(0, 0, 0, 0.5),
@@ -169,7 +177,6 @@
             cursor: grabbing;
         }
 
-        /* JRPG Window Drawing Animation */
         @keyframes jrpg-window-draw {
             0% { clip-path: inset(50% 50% 50% 50%); filter: brightness(2); }
             20% { clip-path: inset(48% 25% 48% 25%); filter: brightness(2); }
@@ -218,12 +225,10 @@
             overflow-y: auto;
         }
 
-        /* Custom Scrollbar for retro feel */
         ::-webkit-scrollbar { width: 12px; }
         ::-webkit-scrollbar-track { background: #000055; border-left: 2px solid #fff; }
         ::-webkit-scrollbar-thumb { background: #fff; border: 2px solid #000055; }
 
-        /* HUD Taskbar */
         .hud {
             position: fixed;
             bottom: 0; left: 0; right: 0;
@@ -281,7 +286,6 @@
             transition: width 0.3s;
         }
 
-        /* Enemy Sprite Animation */
         .slime-sprite {
             width: 64px;
             height: 64px;
@@ -308,7 +312,6 @@
             width: 8px; height: 8px; background: #000;
         }
         
-        /* Retro Button */
         .retro-btn {
             background: #555;
             border: 2px solid #fff;
@@ -325,16 +328,21 @@
             transform: translate(2px, 2px);
             box-shadow: none;
         }
+
+        #disclaimer-notif {
+            transform: translateX(150%);
+        }
+        #disclaimer-notif.show {
+            transform: translateX(0);
+        }
     </style>
 </head>
 <body class="crt">
 
-    <!-- Traverse Universe Overlay -->
     <div id="traverse-overlay">
         <canvas id="traverse-canvas"></canvas>
     </div>
 
-    <!-- Boot Sequence -->
     <div id="boot-screen">
         <h1 class="text-4xl text-red-500 mb-8 tracking-widest" style="text-shadow: 4px 4px 0 #000;">SHIZE OS</h1>
         <div class="text-xs text-white mb-16">VERSION 1.0 - 8-BIT SYS</div>
@@ -347,7 +355,6 @@
             <div id="loading-fill" class="h-full bg-blue-500 w-0 transition-all duration-300"></div>
         </div>
 
-        <!-- Retro Save Prompt Menu -->
         <div id="save-prompt" class="hidden flex-col items-center mt-8 p-6 border-4 border-white bg-[#0000a3] shadow-[8px_8px_0_rgba(0,0,0,0.8)]">
             <div class="text-white text-[10px] mb-6 blink-text">MEMORY CARD DATA DETECTED!</div>
             <div class="flex gap-4 w-full justify-center">
@@ -357,10 +364,19 @@
         </div>
     </div>
 
-    <!-- Tutorial Overlay -->
+    <div id="disclaimer-notif" class="fixed bottom-16 right-4 w-80 bg-[#0000a3] border-4 border-white p-3 z-[15000] flex items-center gap-4 shadow-[4px_4px_0_rgba(0,0,0,0.8)] transition-transform duration-500">
+        <div class="w-12 h-12 bg-black border-2 border-white flex-shrink-0 flex items-center justify-center p-1">
+            <canvas id="canvas-notif-bunii" width="16" height="16" class="w-full h-full pixelated"></canvas>
+        </div>
+        <div class="flex-1">
+            <div class="text-yellow-400 text-[9px] mb-2 tracking-widest">SYSTEM MESSAGE</div>
+            <div class="text-white text-[8px] leading-relaxed">This website is not affiliated with bunii.</div>
+        </div>
+        <div class="text-white cursor-pointer text-[10px] self-start" onclick="closeDisclaimer()">X</div>
+    </div>
+
     <div id="tutorial-overlay" class="fixed inset-0 z-[9990] bg-black/70 hidden flex-col items-center justify-end pb-24 px-4">
         <div class="pixel-window relative !top-auto !left-auto !transform-none w-full max-w-2xl" id="tutorial-box">
-            <!-- bunii Sprite Canvas -->
             <div class="absolute -top-32 left-8 animate-float">
                 <canvas id="canvas-bunii" width="16" height="16" class="w-32 h-32 pixelated drop-shadow-[4px_4px_0_rgba(0,0,0,1)]"></canvas>
             </div>
@@ -375,7 +391,6 @@
         </div>
     </div>
 
-    <!-- Desktop Icons -->
     <div class="desktop-icon top-8 left-8" id="icon-stats" onclick="openWindow('window-stats')">
         <canvas id="canvas-hero" width="8" height="8" class="pixelated"></canvas>
         <span>HERO<br>STATS</span>
@@ -389,6 +404,11 @@
     <div class="desktop-icon top-56 left-8" id="icon-traverse" onclick="startTraverse()">
         <canvas id="canvas-traverse" width="8" height="8" class="pixelated"></canvas>
         <span class="text-blue-300">TRAVERSE<br>UNIVERSE</span>
+    </div>
+
+    <div class="desktop-icon top-80 left-8" id="icon-cat" onclick="startCatBomb()">
+        <canvas id="canvas-cat" width="8" height="8" class="pixelated"></canvas>
+        <span class="text-purple-300">CAT<br>BOMB</span>
     </div>
 
     <div class="desktop-icon top-8 right-8" id="icon-game" onclick="openWindow('window-game')">
@@ -406,7 +426,6 @@
         <span>GEAR<br>SHOP</span>
     </div>
 
-    <!-- Window: Hero Stats -->
     <div class="pixel-window" id="window-stats" style="display: none; top: 40%; left: 30%; width: 350px;">
         <div class="window-header">
             <div class="window-title">
@@ -438,7 +457,6 @@
         </div>
     </div>
 
-    <!-- Window: Inventory -->
     <div class="pixel-window" id="window-inventory" style="display: none; top: 50%; left: 50%; width: 400px;">
         <div class="window-header">
             <div class="window-title">
@@ -478,7 +496,6 @@
         </div>
     </div>
 
-    <!-- Window: Battle / Mini-Game -->
     <div class="pixel-window" id="window-game" style="display: none; top: 30%; left: 60%; width: 320px;">
         <div class="window-header">
             <div class="window-title">
@@ -510,7 +527,6 @@
         </div>
     </div>
 
-    <!-- Window: Jukebox / Music Player -->
     <div class="pixel-window" id="window-music" style="display: none; top: 50%; left: 50%; width: 280px;">
         <div class="window-header">
             <div class="window-title">
@@ -525,12 +541,10 @@
                 <div class="text-[8px] text-gray-400 mt-2"><span id="time-current">0:00</span> / <span id="time-total">0:00</span></div>
             </div>
             
-            <!-- Progress Bar -->
             <div class="w-full h-3 bg-gray-800 border border-white mb-2 relative cursor-pointer" id="progress-container" onclick="seekAudio(event)">
                 <div id="progress-fill" class="h-full bg-blue-500 w-0 pointer-events-none transition-all duration-100"></div>
             </div>
 
-            <!-- Volume Control -->
             <div class="flex items-center justify-between text-[8px] mb-3 text-white">
                 <span>VOL</span>
                 <div class="w-3/5 h-3 bg-gray-800 border border-white relative cursor-pointer mx-2" id="volume-container" onclick="setVolume(event)">
@@ -539,28 +553,24 @@
                 <span id="volume-text" class="w-8 text-right">100%</span>
             </div>
             
-            <!-- Controls -->
             <div class="flex justify-between gap-2 mb-3">
                 <button class="retro-btn flex-1 text-xs px-1" onclick="prevTrack()">|&lt;&lt;</button>
                 <button class="retro-btn flex-1 text-xs px-1" id="btn-play-pause" onclick="togglePlay()">PLAY</button>
                 <button class="retro-btn flex-1 text-xs px-1" onclick="nextTrack()">&gt;&gt;|</button>
             </div>
             
-            <!-- Playlist -->
             <div class="relative">
                 <button class="retro-btn w-full flex justify-between items-center text-[10px]" onclick="togglePlaylist()">
                     <span>PLAYLIST</span><span id="playlist-arrow">▼</span>
                 </button>
                 <div id="playlist-menu" class="hidden absolute top-full left-0 w-full bg-black border-2 border-white mt-1 max-h-32 overflow-y-auto z-50">
                     <ul id="playlist-list" class="text-[8px] text-white">
-                        <!-- Populated by JS -->
                     </ul>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Window: Gear Shop -->
     <div class="pixel-window" id="window-shop" style="display: none; top: 45%; left: 20%; width: 340px;">
         <div class="window-header">
             <div class="window-title">
@@ -601,10 +611,8 @@
         </div>
     </div>
 
-    <!-- Audio Element -->
     <audio id="audio-player"></audio>
 
-    <!-- Bottom HUD -->
     <div class="hud">
         <div class="hud-section">
             <span class="text-yellow-400">LVL <span id="hud-lvl">266</span></span>
@@ -630,14 +638,12 @@
     </div>
 
     <script>
-        /* --- SAVE SYSTEM (FIREBASE CLOUD + INDEXEDDB WORKAROUND) --- */
         let db, auth, currentUser, appId;
         let isFirebaseActive = false;
         let saveCheckPromise = null;
 
         async function initSaveSystem() {
             try {
-                // Try Firebase Cloud Save First
                 if (typeof __firebase_config !== 'undefined' && __firebase_config) {
                     const firebaseConfig = JSON.parse(__firebase_config);
                     const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js");
@@ -667,11 +673,8 @@
                         return false;
                     }
                 }
-            } catch (e) {
-                console.warn("Firebase config not available or failed. Using IndexedDB workaround.");
-            }
+            } catch (e) { }
 
-            // WORKAROUND: Fallback to local IndexedDB if Cloud Save is unavailable
             return new Promise((resolve) => {
                 const request = indexedDB.open("ShizeOS_SaveData", 1);
                 request.onupgradeneeded = (e) => {
@@ -699,7 +702,6 @@
             });
         }
 
-        // Start checking for save data immediately in the background
         saveCheckPromise = initSaveSystem();
 
         async function saveGame() {
@@ -713,31 +715,24 @@
                 currentEnemyIndex: currentEnemyIndex
             };
 
-            // Try Cloud Save
             if (isFirebaseActive && currentUser && db) {
                 try {
                     const { doc, setDoc } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
                     const saveRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'saveData', 'slot1');
                     await setDoc(saveRef, saveData);
                     return;
-                } catch (e) {
-                    console.error("Cloud save failed, falling back to local.", e);
-                }
+                } catch (e) { }
             }
 
-            // Fallback to IndexedDB Workaround
             if (window.localDB) {
                 try {
                     const transaction = window.localDB.transaction(["saves"], "readwrite");
                     const store = transaction.objectStore("saves");
                     store.put({ slot: "slot1", data: saveData });
-                } catch (e) {
-                    console.error("IndexedDB save failed.", e);
-                }
+                } catch (e) { }
             }
         }
 
-        /* --- AUDIO SYNTHESIZER --- */
         let audioCtx = null;
 
         function initAudio() {
@@ -755,10 +750,8 @@
             const gain = audioCtx.createGain();
             
             osc.type = 'square';
-            // Randomize pitch slightly (between 400Hz and 600Hz)
             osc.frequency.setValueAtTime(400 + Math.random() * 200, audioCtx.currentTime);
             
-            // Envelope to make it short and plucky
             gain.gain.setValueAtTime(0.05, audioCtx.currentTime); 
             gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
 
@@ -791,13 +784,31 @@
             osc.stop(audioCtx.currentTime + 4);
         }
 
-        /* --- OS STATE --- */
+        function playMeowSound() {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(800 + Math.random() * 200, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.3);
+            
+            gain.gain.setValueAtTime(0, audioCtx.currentTime); 
+            gain.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + 0.1);
+            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.3);
+        }
+
         let zIndexCounter = 30;
         let clockInterval = null;
         
-        /* --- MINI GAME STATE --- */
         let exp = 0;
-        let maxExp = 53200; // Calculated based on Level 266
+        let maxExp = 53200; 
         let lvl = 266;
         let gold = 0;
         let clickDamage = 100;
@@ -811,7 +822,6 @@
         let currentEnemyIndex = 0;
         let currentHp = enemyDatabase[0].maxHp;
 
-        /* --- TUTORIAL STATE --- */
         const tutorialDialogue = [
             "Yo. Welcome to SHIZE OS.",
             "I'm bunii. I'll show you around this retro rig.",
@@ -827,22 +837,20 @@
         let isTyping = false;
         let typewriterTimeout = null;
 
-        /* --- PIXEL ART GENERATOR --- */
-        // Expanded color palette for 16x16 Six sprite
         const colors = {
             '0': 'transparent',
-            '1': '#000000', // Outline
-            '2': '#ffccaa', // Skin
-            '3': '#cc0000', // Red Hair (Six)
-            '4': '#444444', // Dark Grey Pants
-            '5': '#cccccc', // Light Grey Shirt
-            '6': '#ffffff', // White
-            '7': '#0000ff', // Blue (Hero shirt)
-            '8': '#d9a066', // Wood
-            '9': '#ffd700', // Gold
-            'A': '#8b4513', // Dark Leather
-            'B': '#bbbbbb', // Silver
-            'C': '#2596be'  // Custom Blue for Portal
+            '1': '#000000', 
+            '2': '#ffccaa', 
+            '3': '#cc0000', 
+            '4': '#444444', 
+            '5': '#cccccc', 
+            '6': '#ffffff', 
+            '7': '#0000ff', 
+            '8': '#d9a066', 
+            '9': '#ffd700', 
+            'A': '#8b4513', 
+            'B': '#bbbbbb', 
+            'C': '#2596be'  
         };
 
         const sprites = {
@@ -876,7 +884,6 @@
                 "1A100000",
                 "B1000000"
             ],
-            // Custom 16x16 Sprite based on the reference image "bunii"
             bunii: [
                 "0000333333300000",
                 "0003333333330000",
@@ -886,7 +893,7 @@
                 "0002222222220000",
                 "0000222222200000",
                 "0001555555510000",
-                "0012155655121000", // 6 is the white design on the shirt
+                "0012155655121000", 
                 "0012155555121000",
                 "0000144444100000",
                 "0000144444100000",
@@ -924,15 +931,24 @@
                 "0C1661C0",
                 "00C11C00",
                 "000CC000"
+            ],
+            cat: [
+                "01000010",
+                "12100121",
+                "16611661",
+                "16166161",
+                "16611661",
+                "16666661",
+                "01666610",
+                "00111100"
             ]
         };
 
-        // Render dynamic sizes (handles 8x8 or 16x16 grids)
         function renderSprite(canvasId, spriteData) {
             const canvas = document.getElementById(canvasId);
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
-            const size = 1; // 1x1 pixels on the internal canvas, CSS scales it up
+            const size = 1; 
             
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             
@@ -947,36 +963,26 @@
             }
         }
 
-        /* --- INITIALIZATION --- */
         window.addEventListener('load', () => {
-            // Render Desktop Icons
             renderSprite('canvas-hero', sprites.hero);
             renderSprite('canvas-chest', sprites.chest);
             renderSprite('canvas-sword', sprites.sword);
-            
-            // Render Mini Window Icons
             renderSprite('canvas-hero-mini', sprites.hero);
             renderSprite('canvas-chest-mini', sprites.chest);
             renderSprite('canvas-sword-mini', sprites.sword);
             renderSprite('canvas-hero-portrait', sprites.hero);
-
-            // Render Tutorial Character "bunii"
             renderSprite('canvas-bunii', sprites.bunii);
-
-            // Render Music & Shop Icons
+            renderSprite('canvas-notif-bunii', sprites.bunii);
             renderSprite('canvas-music', sprites.cassette);
             renderSprite('canvas-music-mini', sprites.cassette);
             renderSprite('canvas-shop', sprites.shop);
             renderSprite('canvas-shop-mini', sprites.shop);
-
-            // Render Traverse Portal Icon
             renderSprite('canvas-traverse', sprites.portal);
+            renderSprite('canvas-cat', sprites.cat);
 
-            // Fetch Initial Discord Status
             fetchLanyard();
             setInterval(fetchLanyard, 30000);
 
-            // Setup Window Dragging
             setupWindow('window-stats');
             setupWindow('window-inventory');
             setupWindow('window-game');
@@ -984,11 +990,9 @@
             setupWindow('window-shop');
             initJukebox();
 
-            // Start Clock
             updateClock();
             clockInterval = setInterval(updateClock, 1000);
             
-            // Icon Selection Logic
             document.querySelectorAll('.desktop-icon').forEach(icon => {
                 icon.addEventListener('click', (e) => {
                     e.stopPropagation();
@@ -1001,18 +1005,16 @@
             });
         });
 
-        /* --- BOOT & TUTORIAL SEQUENCE --- */
         async function bootSystem() {
             document.getElementById('insert-coin').style.display = 'none';
             const loadBar = document.getElementById('loading-bar');
             const loadFill = document.getElementById('loading-fill');
             loadBar.classList.remove('hidden');
 
-            initAudio(); // Required to bypass autoplay policies
+            initAudio(); 
             
             loadFill.style.width = '30%';
             
-            // Wait for cloud save data check to finish
             const hasSave = await saveCheckPromise;
 
             loadFill.style.width = '70%';
@@ -1030,15 +1032,30 @@
                         bootScreen.style.opacity = '0';
                         setTimeout(() => { 
                             bootScreen.style.display = 'none'; 
-                            loadEnemy(0); // Load default start state
+                            loadEnemy(0); 
                             startTutorial(); 
+                            showDisclaimer();
                         }, 500);
                     }
                 }, 400);
             }, 400);
         }
 
-        // Run if "CONTINUE" is clicked
+        function showDisclaimer() {
+            setTimeout(() => {
+                const notif = document.getElementById('disclaimer-notif');
+                if (notif) {
+                    notif.classList.add('show');
+                    setTimeout(() => { closeDisclaimer(); }, 8000);
+                }
+            }, 1000);
+        }
+
+        function closeDisclaimer() {
+            const notif = document.getElementById('disclaimer-notif');
+            if (notif) notif.classList.remove('show');
+        }
+
         function continueGame() {
             const data = window.savedGameData;
             exp = data.exp || 0;
@@ -1047,7 +1064,6 @@
             gold = data.gold || 0;
             clickDamage = data.clickDamage || 100;
             
-            // Re-render visual HUD
             document.getElementById('hud-lvl').textContent = lvl;
             document.getElementById('stat-lvl').textContent = lvl;
             document.getElementById('hud-gold').textContent = gold;
@@ -1056,7 +1072,6 @@
             const expPercent = Math.min((exp / maxExp) * 100, 100);
             document.getElementById('hud-exp-fill').style.width = `${expPercent}%`;
             
-            // Setup battle
             if (data.currentEnemyIndex !== undefined) {
                 loadEnemy(data.currentEnemyIndex);
                 if (data.currentHp) {
@@ -1069,12 +1084,13 @@
 
             const bootScreen = document.getElementById('boot-screen');
             bootScreen.style.opacity = '0';
-            setTimeout(() => { bootScreen.style.display = 'none'; }, 500);
+            setTimeout(() => { 
+                bootScreen.style.display = 'none'; 
+                showDisclaimer();
+            }, 500);
         }
 
-        // Run if "NEW GAME" is clicked
         function newGame() {
-            // Reset to defaults
             exp = 0;
             maxExp = 53200;
             lvl = 266;
@@ -1093,6 +1109,7 @@
                 bootScreen.style.display = 'none'; 
                 loadEnemy(0);
                 startTutorial(); 
+                showDisclaimer();
             }, 500);
         }
 
@@ -1101,7 +1118,6 @@
             overlay.classList.remove('hidden');
             overlay.classList.add('flex');
             
-            // Add opening animation to the tutorial window too
             const box = document.getElementById('tutorial-box');
             void box.offsetWidth;
             box.classList.add('window-open-anim');
@@ -1118,11 +1134,10 @@
             isTyping = true;
             let charIndex = 0;
 
-            // Automatically open Jukebox and play the first song on Step 7
             if (currentStep === 7) {
                 openWindow('window-music');
                 if (playlist.length > 0) {
-                    loadAndPlayTrack(0); // Plays the first song in your playlist array
+                    loadAndPlayTrack(0); 
                 }
             }
 
@@ -1131,13 +1146,12 @@
                     const char = fullText.charAt(charIndex);
                     textElement.textContent += char;
                     
-                    // Only play sound if it's not a space
                     if (char !== ' ') {
                         playTypingSound();
                     }
 
                     charIndex++;
-                    typewriterTimeout = setTimeout(typeNextChar, 40); // Typing speed
+                    typewriterTimeout = setTimeout(typeNextChar, 40); 
                 } else {
                     isTyping = false;
                 }
@@ -1147,17 +1161,14 @@
 
         function advanceTutorial() {
             if (isTyping) {
-                // Instantly finish typing if user clicks during animation
                 clearTimeout(typewriterTimeout);
                 document.getElementById('tutorial-text').textContent = tutorialDialogue[currentStep];
                 isTyping = false;
             } else {
-                // Move to next step or close tutorial
                 currentStep++;
                 if (currentStep < tutorialDialogue.length) {
                     typeTutorialText();
                 } else {
-                    // End tutorial
                     const overlay = document.getElementById('tutorial-overlay');
                     overlay.classList.add('hidden');
                     overlay.classList.remove('flex');
@@ -1165,12 +1176,10 @@
             }
         }
 
-        /* --- TRAVERSE UNIVERSE ANIMATION --- */
         let traverseAnimFrame;
         function startTraverse() {
-            initAudio(); // Required just in case it wasn't triggered previously
+            initAudio(); 
             
-            // Fade out background music if playing
             const jukeboxAudio = document.getElementById('audio-player');
             if (jukeboxAudio && !jukeboxAudio.paused) {
                 let vol = jukeboxAudio.volume;
@@ -1192,15 +1201,11 @@
             const ctx = canvas.getContext('2d');
             
             overlay.style.display = 'block';
-            
-            // Trigger reflow
             void overlay.offsetWidth;
             
-            // 1. Enter the Void
             overlay.classList.add('show-void');
             playTraverseSound();
             
-            // Setup Hyper-speed Starfield
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
             
@@ -1220,7 +1225,7 @@
                 const cx = canvas.width / 2;
                 const cy = canvas.height / 2;
                 
-                speed += 0.08; // Accelerate over time
+                speed += 0.08; 
                 
                 stars.forEach(star => {
                     star.z -= speed;
@@ -1241,20 +1246,82 @@
             }
             drawStars();
             
-            // 2. Fade to White
             setTimeout(() => {
                 overlay.classList.remove('show-void');
                 overlay.classList.add('show-white');
             }, 3000);
             
-            // 3. Hold White & Redirect
             setTimeout(() => {
                 cancelAnimationFrame(traverseAnimFrame);
                 window.location.href = "https://bunii.net";
             }, 5000);
         }
 
-        /* --- HUD CLOCK --- */
+        function startCatBomb() {
+            initAudio();
+            
+            const jukeboxAudio = document.getElementById('audio-player');
+            if (jukeboxAudio && !jukeboxAudio.paused) {
+                jukeboxAudio.pause();
+            }
+
+            let count = 0;
+            const interval = setInterval(() => {
+                if (count > 250) {
+                    clearInterval(interval);
+                    
+                    const blackFade = document.createElement('div');
+                    blackFade.style.position = 'fixed';
+                    blackFade.style.inset = '0';
+                    blackFade.style.backgroundColor = 'black';
+                    blackFade.style.opacity = '0';
+                    blackFade.style.transition = 'opacity 1s ease-in-out';
+                    blackFade.style.zIndex = '99999';
+                    document.body.appendChild(blackFade);
+                    
+                    setTimeout(() => {
+                        blackFade.style.opacity = '1';
+                    }, 50);
+
+                    setTimeout(() => window.location.href = "https://yeat.store/", 1500);
+                    return;
+                }
+                
+                const cat = document.createElement('canvas');
+                cat.width = 8;
+                cat.height = 8;
+                cat.className = 'flying-cat pixelated';
+                
+                const tx = (Math.random() - 0.5) * window.innerWidth * 1.5 + 'px';
+                const ty = -(Math.random() * window.innerHeight + 100) + 'px';
+                const rot = (Math.random() * 720 - 360) + 'deg';
+                const scale = (Math.random() * 10 + 3); 
+                
+                cat.style.setProperty('--tx', tx);
+                cat.style.setProperty('--ty', ty);
+                cat.style.setProperty('--rot', rot);
+                cat.style.setProperty('--scale', scale);
+                
+                document.body.appendChild(cat);
+                
+                const ctx = cat.getContext('2d');
+                for (let y = 0; y < 8; y++) {
+                    for (let x = 0; x < 8; x++) {
+                        const colorCode = sprites.cat[y][x];
+                        if (colorCode !== '0' && colors[colorCode]) {
+                            ctx.fillStyle = colors[colorCode];
+                            ctx.fillRect(x, y, 1, 1);
+                        }
+                    }
+                }
+
+                if (count % 4 === 0) {
+                    playMeowSound();
+                }
+                count++;
+            }, 15); 
+        }
+
         function updateClock() {
             const now = new Date();
             let hours = now.getHours().toString().padStart(2, '0');
@@ -1262,13 +1329,11 @@
             document.getElementById('hud-clock').textContent = `${hours}:${minutes}`;
         }
 
-        /* --- WINDOW MANAGEMENT --- */
         function openWindow(winId) {
             const win = document.getElementById(winId);
             if (!win) return;
             win.style.display = 'flex';
             
-            // Trigger reflow to restart CSS animation
             void win.offsetWidth;
             win.classList.add('window-open-anim');
             setTimeout(() => { win.classList.remove('window-open-anim'); }, 300);
@@ -1329,7 +1394,6 @@
             };
         }
 
-        /* --- MINI GAME LOGIC --- */
         function loadEnemy(index) {
             currentEnemyIndex = index;
             const enemy = enemyDatabase[index];
@@ -1369,7 +1433,7 @@
                 flashWindow('bg-green-500');
                 saveGame();
             } else {
-                gainExp(Math.floor(enemy.exp / 10) + 1); // small exp per hit
+                gainExp(Math.floor(enemy.exp / 10) + 1); 
                 flashWindow('bg-white');
             }
             
@@ -1391,7 +1455,6 @@
             document.getElementById('enemy-hp-fill').style.width = `${percent}%`;
         }
 
-        /* --- SHOP LOGIC --- */
         function buyWeapon(name, cost, damageBoost) {
             const msg = document.getElementById('shop-message');
             if (gold >= cost) {
@@ -1419,13 +1482,12 @@
             exp += amount;
             
             if (exp >= maxExp) {
-                exp -= maxExp; // Carry over excess EXP
+                exp -= maxExp; 
                 lvl++;
-                maxExp = lvl * 200; // Increase EXP required for next level
+                maxExp = lvl * 200; 
                 document.getElementById('hud-lvl').textContent = lvl;
-                document.getElementById('stat-lvl').textContent = lvl; // Update in Hero Stats window too
+                document.getElementById('stat-lvl').textContent = lvl; 
                 
-                // Heal Player HP & MP
                 const hpFill = document.querySelector('.hp-fill');
                 const mpFill = document.querySelector('.mp-fill');
                 hpFill.style.width = '0%';
@@ -1436,7 +1498,6 @@
                 }, 200);
             }
 
-            // Update EXP bar width
             const expPercent = Math.min((exp / maxExp) * 100, 100);
             document.getElementById('hud-exp-fill').style.width = `${expPercent}%`;
         }
@@ -1444,7 +1505,6 @@
         function flashWindow(colorClass) {
             const container = document.getElementById('battle-arena');
             if (!container) return;
-            // Make sure we clean up any previous flash classes just in case
             container.classList.remove('bg-white', 'bg-green-500', 'bg-black');
             container.classList.add(colorClass);
             setTimeout(() => {
@@ -1453,7 +1513,6 @@
             }, 50);
         }
 
-        /* --- JUKEBOX LOGIC --- */
         const audioPlayer = document.getElementById('audio-player');
         const progressFill = document.getElementById('progress-fill');
         const progressContainer = document.getElementById('progress-container');
@@ -1465,11 +1524,8 @@
         const playlistList = document.getElementById('playlist-list');
         const playlistArrow = document.getElementById('playlist-arrow');
 
-        // Initialize Volume UI
         audioPlayer.volume = 1.0;
 
-        // EDIT THIS ARRAY WITH YOUR OWN SONGS
-        // NOTE: The FIRST song in this list (index 0) will automatically play during bunii's tutorial!
         const playlist = [
             { title: "bunii - GOOD RIDDANCE", src: "https://files.themoskau.xyz/f/91LTQ/bunii%20-%20GOOD%20RIDDANCE.mp3" },
             { title: "bunii - this is what you caused", src: "https://files.themoskau.xyz/f/0dVsg/bunii%20-%20this%20is%20what%20you%20caused.mp3" },
@@ -1529,17 +1585,12 @@
         }
 
         function playAudio() {
-            // Catching the play promise handles the AbortError that occurs
-            // when rapidly clicking Next/Prev or selecting tracks before
-            // the previous track finishes buffering/loading.
             const playPromise = audioPlayer.play();
             if (playPromise !== undefined) {
                 playPromise.then(() => {
                     isPlaying = true;
                     btnPlayPause.innerText = 'PAUSE';
-                }).catch(error => {
-                    console.log("Audio playback interrupted by user action:", error);
-                });
+                }).catch(error => { });
             } else {
                 isPlaying = true;
                 btnPlayPause.innerText = 'PAUSE';
@@ -1603,7 +1654,6 @@
             nextTrack();
         });
 
-        /* --- LANYARD API (DISCORD STATUS) --- */
         async function fetchLanyard() {
             try {
                 const response = await fetch('https://api.lanyard.rest/v1/users/886174926237749278');
@@ -1623,7 +1673,6 @@
                 
                 statusEl.innerHTML = `@shizefx: <span class="${status.color}">${status.text}</span>`;
             } catch (error) {
-                console.error('Lanyard error:', error);
                 const statusEl = document.getElementById('discord-status');
                 if (statusEl) statusEl.innerHTML = `@shizefx: <span class="text-red-500">ERROR</span>`;
             }
