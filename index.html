@@ -103,7 +103,8 @@
             z-index: 2;
             opacity: 0;
             transform: translateY(10px);
-            transition: background-color 0.8s ease-in-out, border-color 0.8s ease-in-out, height 0.6s cubic-bezier(0.25, 1, 0.5, 1), opacity 1s cubic-bezier(0.25, 1, 0.5, 1), transform 1s cubic-bezier(0.25, 1, 0.5, 1);
+            /* Synchronized height transition with the slide curve (cubic-bezier(0.76, 0, 0.24, 1)) for ultra-smooth morphing */
+            transition: background-color 0.8s ease-in-out, border-color 0.8s ease-in-out, height 0.5s cubic-bezier(0.76, 0, 0.24, 1), opacity 1s cubic-bezier(0.25, 1, 0.5, 1), transform 1s cubic-bezier(0.25, 1, 0.5, 1);
         }
 
         body.initialized .container {
@@ -299,27 +300,6 @@
             color: var(--text-main);
         }
 
-        #global-pfp-pop {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 110px; 
-            height: 110px;
-            border: 1px solid var(--text-main); 
-            object-fit: cover;
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-            z-index: 9999; 
-            transform: translate(15px, 15px); 
-            transition: opacity 0.2s ease, visibility 0.2s ease;
-        }
-
-        #global-pfp-pop.active {
-            opacity: 1;
-            visibility: visible;
-        }
-
         .bio-value a {
             color: var(--text-muted);
             text-decoration: none;
@@ -498,7 +478,7 @@
                         </div>
                         <div class="bio-separator">//</div>
                         <div class="bio-value">
-                            <span class="name-hover-zone" id="pfp-hover-trigger">{shize}</span>
+                            <span class="name-hover-zone" id="name-trigger">{shize}</span>
                         </div>
                     </div>
 
@@ -566,7 +546,7 @@
                         <div class="bio-label" style="font-weight: bold; color: #ff3b3b;">fav. albums</div>
                         <div class="bio-separator"></div>
                         <div class="bio-value"></div>
-                </div>
+                    </div>
                     <div class="bio-row">
                         <div class="bio-label">ranking</div>
                         <div class="bio-separator">//</div>
@@ -586,8 +566,6 @@
     </div>
 
     <audio id="audio-engine" autoplay></audio>
-
-    <img src="pfp.png" id="global-pfp-pop" alt="pfp">
 
     <script>
         const liveTimeNodes = document.querySelectorAll('.live-time');
@@ -700,18 +678,9 @@
             }, 600); 
         }
 
-        const pfpTrigger = document.getElementById('pfp-hover-trigger');
-        const pfpTarget = document.getElementById('global-pfp-pop');
-
-        pfpTrigger.addEventListener('mouseenter', () => { pfpTarget.classList.add('active'); });
-        pfpTrigger.addEventListener('mousemove', (e) => {
-            pfpTarget.style.left = `${e.clientX}px`;
-            pfpTarget.style.top = `${e.clientY}px`;
-        });
-        pfpTrigger.addEventListener('mouseleave', () => { pfpTarget.classList.remove('active'); });
-
         const toggleBtn = document.getElementById('arrow-toggle');
         const bioContainer = document.getElementById('bio-container');
+        const nameTrigger = document.getElementById('name-trigger');
 
         function toggleSocialsDropdown() {
             bioContainer.classList.toggle('show-socials');
@@ -720,7 +689,7 @@
         }
 
         toggleBtn.addEventListener('click', toggleSocialsDropdown);
-        pfpTrigger.addEventListener('click', toggleSocialsDropdown);
+        nameTrigger.addEventListener('click', toggleSocialsDropdown);
 
         const songs = ['tape it.mp3', 'favorite number.mp3', 'facade.mp3'];
         let currentTrackIndex = 0;
