@@ -50,6 +50,7 @@
             z-index: 10000;
             transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1), visibility 0.8s ease-in-out;
             user-select: none;
+            cursor: pointer;
         }
 
         .entry-overlay.hidden {
@@ -444,6 +445,10 @@
         <span class="start-subtext"><click to start></span>
     </div>
 
+    <div id="suspension-screen" class="entry-overlay hidden">
+        <span class="start-text">wake up</span>
+    </div>
+
     <video id="bg-video-dark" class="bg-video" src="anim2.mp4" autoplay muted loop playsinline></video>
 
     <div class="nav-dock">
@@ -520,7 +525,7 @@
                         <div class="bio-separator">//</div>
                         <div class="bio-value age-value">
                             <span class="default-text">{14}</span>
-                            <span class="hover-text">[born 2014]</span>
+                            <span class="hover-text">[born 2011]</span>
                         </div>
                     </div>
 
@@ -559,15 +564,20 @@
                 <div class="bio-grid">
                     <div class="bio-row">
                         <div class="bio-label" style="font-weight: bold; color: #ff3b3b;">fav. albums</div>
+                        <div class="bio-separator"></div>
+                        <div class="bio-value"></div>
+                </div>
+                    <div class="bio-row">
+                        <div class="bio-label">ranking</div>
                         <div class="bio-separator">//</div>
-                        <div class="bio-value">{discography}</div>
+                        <div class="bio-value">album</div>
                     </div>
                     
-                    <div class="bio-row"><div class="bio-label">01</div><div class="bio-separator">//</div><div class="bio-value"><a href="https://open.spotify.com/album/10yQfKyECaWurGSAHQ6CMq?si=212aca46e7e24501" target="_blank" rel="noopener noreferrer">VIRGILIO [bunii]</a></div></div>
-                    <div class="bio-row"><div class="bio-label">02</div><div class="bio-separator">//</div><div class="bio-value"><a href="https://open.spotify.com/album/7vsdIvBps7mBE6BkrhAqOz?si=349436a0c1fd43ee" target="_blank" rel="noopener noreferrer">bastard [bunii]</a></div></div>
-                    <div class="bio-row"><div class="bio-label">03</div><div class="bio-separator">//</div><div class="bio-value"><a href="https://open.spotify.com/album/1ji3Es2hgHnWDTk1KIsxcP?si=9f3a6eb6f9114291" target="_blank" rel="noopener noreferrer">REST IN BASS: ENCORE [Che]</a></div></div>
-                    <div class="bio-row"><div class="bio-label">04</div><div class="bio-separator">//</div><div class="bio-value"><a href="https://open.spotify.com/album/47geWD2PbTuFY3z1CNsEDU?si=93c8540b984c4e21" target="_blank" rel="noopener noreferrer">Sayso Says [Che]</a></div></div>
-                    <div class="bio-row"><div class="bio-label">05</div><div class="bio-separator">//</div><div class="bio-value"><a href="https://open.spotify.com/album/5xZuxQCT8Ek37AWAZpYg9M?si=FRhEozWJRMuwFps1cdgKsQ" target="_blank" rel="noopener noreferrer">prevalence [karta]</a></div></div>
+                    <div class="bio-row"><div class="bio-label">1</div><div class="bio-separator">//</div><div class="bio-value"><a href="https://open.spotify.com/album/10yQfKyECaWurGSAHQ6CMq?si=212aca46e7e24501" target="_blank" rel="noopener noreferrer">virgilio</a></div></div>
+                    <div class="bio-row"><div class="bio-label">2</div><div class="bio-separator">//</div><div class="bio-value"><a href="https://open.spotify.com/album/7vsdIvBps7mBE6BkrhAqOz?si=349436a0c1fd43ee" target="_blank" rel="noopener noreferrer">bastard</a></div></div>
+                    <div class="bio-row"><div class="bio-label">3</div><div class="bio-separator">//</div><div class="bio-value"><a href="https://open.spotify.com/album/1ji3Es2hgHnWDTk1KIsxcP?si=9f3a6eb6f9114291" target="_blank" rel="noopener noreferrer">REST IN BASS: ENCORE</a></div></div>
+                    <div class="bio-row"><div class="bio-label">4</div><div class="bio-separator">//</div><div class="bio-value"><a href="https://open.spotify.com/album/47geWD2PbTuFY3z1CNsEDU?si=93c8540b984c4e21" target="_blank" rel="noopener noreferrer">Sayso Says</a></div></div>
+                    <div class="bio-row"><div class="bio-label">5</div><div class="bio-separator">//</div><div class="bio-value"><a href="https://open.spotify.com/album/5xZuxQCT8Ek37AWAZpYg9M?si=FRhEozWJRMuwFps1cdgKsQ" target="_blank" rel="noopener noreferrer">prevalence</a></div></div>
                 </div>
             </div>
 
@@ -703,11 +713,14 @@
         const toggleBtn = document.getElementById('arrow-toggle');
         const bioContainer = document.getElementById('bio-container');
 
-        toggleBtn.addEventListener('click', () => {
+        function toggleSocialsDropdown() {
             bioContainer.classList.toggle('show-socials');
             toggleBtn.textContent = bioContainer.classList.contains('show-socials') ? '▾' : '▸';
             dynamicallyMorphBoxSize();
-        });
+        }
+
+        toggleBtn.addEventListener('click', toggleSocialsDropdown);
+        pfpTrigger.addEventListener('click', toggleSocialsDropdown);
 
         const songs = ['tape it.mp3', 'favorite number.mp3', 'facade.mp3'];
         let currentTrackIndex = 0;
@@ -746,6 +759,28 @@
                     audioEngine.volume = userTargetVolume;
                     clearInterval(fadeInterval);
                     fadeInterval = null; 
+                }
+            }, 35);
+        }
+
+        function startFadeOut(callback) {
+            clearInterval(fadeInterval);
+            fadeInterval = setInterval(() => {
+                if (audioEngine.volume > 0) {
+                    let nextVol = audioEngine.volume - 0.02;
+                    if (nextVol <= 0) {
+                        audioEngine.volume = 0;
+                        clearInterval(fadeInterval);
+                        fadeInterval = null;
+                        if (callback) callback();
+                    } else {
+                        audioEngine.volume = nextVol;
+                    }
+                } else {
+                    audioEngine.volume = 0;
+                    clearInterval(fadeInterval);
+                    fadeInterval = null;
+                    if (callback) callback();
                 }
             }, 35);
         }
@@ -843,7 +878,7 @@
         }
 
         const entryScreen = document.getElementById('entry-screen');
-        const startTrigger = document.getElementById('start-trigger');
+        const suspensionScreen = document.getElementById('suspension-screen');
 
         function triggerGatedEntry() {
             if (!entryScreen.classList.contains('hidden')) {
@@ -852,14 +887,25 @@
             }
         }
 
-        startTrigger.addEventListener('click', triggerGatedEntry);
+        entryScreen.addEventListener('click', triggerGatedEntry);
 
-        // Music pausing logic for the custom link redirect
         const aeterLink = document.getElementById('aeter-link');
         aeterLink.addEventListener('click', () => {
-            if (isPlaying) {
-                togglePlay();
-            }
+            suspensionScreen.classList.remove('hidden');
+            startFadeOut(() => {
+                audioEngine.pause();
+                isPlaying = false;
+                playBtn.textContent = '[▶]';
+            });
+        });
+
+        suspensionScreen.addEventListener('click', () => {
+            suspensionScreen.classList.add('hidden');
+            isPlaying = true;
+            playBtn.textContent = '[Ⅱ]';
+            audioEngine.play().then(() => {
+                startFadeIn();
+            }).catch(err => console.log(err));
         });
     </script>
 
