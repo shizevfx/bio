@@ -16,17 +16,6 @@
             --video-opacity: 0.6;
         }
 
-        body.light-mode {
-            --bg-color: #ffffff; 
-            --container-bg: rgba(245, 245, 245, 0.85); 
-            --border-color: #e0e0e0; 
-            --text-main: #0c0c0c;       
-            --text-muted: #555555;      
-            --text-separator: #b0b0b0;   
-            --text-social-label: #777777;
-            --video-opacity: 0.35; 
-        }
-
         * {
             box-sizing: border-box;
             margin: 0;
@@ -101,7 +90,6 @@
         }
 
         body.dark-mode #bg-video-dark { opacity: var(--video-opacity); }
-        body.light-mode #bg-video-light { opacity: var(--video-opacity); }
 
         .container {
             width: 100%;
@@ -198,21 +186,6 @@
             margin-bottom: 12px;
         }
 
-        .warning-choices {
-            display: flex;
-            gap: 16px;
-        }
-
-        .warn-btn {
-            cursor: pointer;
-            transition: color 0.2s ease;
-        }
-
-        #warn-yes { color: #ff3b3b; }
-        #warn-yes:hover { color: var(--text-main); }
-        #warn-no { color: var(--text-muted); }
-        #warn-no:hover { color: var(--text-main); }
-
         .texture-track {
             position: absolute;
             top: 0;
@@ -241,12 +214,6 @@
         .texture3 { background-image: url('textures/texture3.jpg'); mix-blend-mode: overlay; opacity: 0; }
         .texture4 { background-image: url('textures/texture4.png'); mix-blend-mode: soft-light; opacity: 0.5; }
         .texture5 { background-image: url('textures/texture5.png'); mix-blend-mode: color-dodge; opacity: 0.2; }
-
-        body.light-mode .texture1 { background-image: url('textures/texture1inverted.png'); }
-        body.light-mode .texture2 { background-image: url('textures/texture2inverted.png'); }
-        body.light-mode .texture3 { background-image: url('textures/texture3inverted.jpg'); }
-        body.light-mode .texture4 { background-image: url('textures/texture4inverted.png'); }
-        body.light-mode .texture5 { background-image: url('textures/texture5inverted.png'); }
 
         .pages-wrapper {
             position: relative;
@@ -399,12 +366,6 @@
         .age-value:hover .default-text { display: none; }
         .age-value:hover .hover-text { display: inline; color: var(--text-main); }
 
-        #theme-toggle {
-            cursor: pointer;
-            user-select: none;
-            color: var(--text-main);
-        }
-
         .music-player {
             position: relative;
             z-index: 2;
@@ -456,6 +417,20 @@
             opacity: 1;
         }
 
+        .status-bar,
+        .warning-text,
+        .bio-label,
+        .bio-separator,
+        .bio-value,
+        .bio-value a,
+        .name-hover-zone,
+        .player-title,
+        .player-song,
+        .control-btn,
+        .volume-widget {
+            mix-blend-mode: difference;
+        }
+
         @keyframes fadeInSocials {
             from { opacity: 0; }
             to { opacity: 1; }
@@ -466,10 +441,9 @@
 
     <div id="entry-screen" class="entry-overlay">
         <span id="start-trigger" class="start-text">start</span>
-        <span class="start-subtext">&lt;hover to start&gt;</span>
+        <span class="start-subtext"><click to start></span>
     </div>
 
-    <video id="bg-video-light" class="bg-video" src="anim.mp4" autoplay muted loop playsinline></video>
     <video id="bg-video-dark" class="bg-video" src="anim2.mp4" autoplay muted loop playsinline></video>
 
     <div class="nav-dock">
@@ -488,16 +462,8 @@
             <span class="live-date">00//00//0000</span>
         </div>
 
-        <div id="warning-box" class="warning-overlay">
-            <div class="warning-text">[warning: flashbang alert]</div>
-            <div class="warning-choices">
-                <span id="warn-yes" class="warn-btn">[yes]</span>
-                <span id="warn-no" class="warn-btn">[no]</span>
-            </div>
-        </div>
-
         <div id="volume-hint-box" class="warning-overlay">
-            <svg width="24" height="36" viewBox="0 0 24 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom: 12px; color: #ff3b3b;">
+            <svg width="24" height="36" viewBox="0 0 24 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom: 12px; color: #ff3b3b; mix-blend-mode: difference;">
                 <rect x="1" y="1" width="22" height="34" rx="11" stroke="currentColor" stroke-width="2"/>
                 <line x1="12" y1="1" x2="12" y2="16" stroke="currentColor" stroke-width="1.5"/>
                 <rect x="10.5" y="6" width="3" height="7" rx="1.5" fill="currentColor">
@@ -571,9 +537,9 @@
                     </div>
 
                     <div class="bio-row">
-                        <div class="bio-label">theme</div>
+                        <div class="bio-label">aeter.win</div>
                         <div class="bio-separator">//</div>
-                        <div class="bio-value"><span id="theme-toggle">[dark]</span></div>
+                        <div class="bio-value"><a href="https://aeter.win" id="aeter-link" target="_blank" rel="noopener noreferrer">[visit]</a></div>
                     </div>
                 </div>
 
@@ -581,9 +547,9 @@
                     <div class="player-title">now playing</div>
                     <div class="player-song" id="track-display">tape it</div>
                     <div class="player-controls">
-                        <span class="control-btn" id="prev-btn">[&lt;]</span>
+                        <span class="control-btn" id="prev-btn">[<]</span>
                         <span class="control-btn" id="play-btn">[▶]</span>
-                        <span class="control-btn" id="next-btn">[&gt;]</span>
+                        <span class="control-btn" id="next-btn">[>]</span>
                     </div>
                     <div id="volume-widget" class="volume-widget">vol // 10%</div>
                 </div>
@@ -592,7 +558,7 @@
             <div id="albums-page" class="page-content hidden-right">
                 <div class="bio-grid">
                     <div class="bio-row">
-                        <div class="bio-label" style="font-weight: bold; color: #ff3b3b;">albums</div>
+                        <div class="bio-label" style="font-weight: bold; color: #ff3b3b;">fav. albums</div>
                         <div class="bio-separator">//</div>
                         <div class="bio-value">{discography}</div>
                     </div>
@@ -600,7 +566,7 @@
                     <div class="bio-row"><div class="bio-label">01</div><div class="bio-separator">//</div><div class="bio-value"><a href="https://open.spotify.com/album/10yQfKyECaWurGSAHQ6CMq?si=212aca46e7e24501" target="_blank" rel="noopener noreferrer">VIRGILIO [bunii]</a></div></div>
                     <div class="bio-row"><div class="bio-label">02</div><div class="bio-separator">//</div><div class="bio-value"><a href="https://open.spotify.com/album/7vsdIvBps7mBE6BkrhAqOz?si=349436a0c1fd43ee" target="_blank" rel="noopener noreferrer">bastard [bunii]</a></div></div>
                     <div class="bio-row"><div class="bio-label">03</div><div class="bio-separator">//</div><div class="bio-value"><a href="https://open.spotify.com/album/1ji3Es2hgHnWDTk1KIsxcP?si=9f3a6eb6f9114291" target="_blank" rel="noopener noreferrer">REST IN BASS: ENCORE [Che]</a></div></div>
-                    <div class="bio-row"><div class="bio-label">04</div><div class="bio-separator">//</div><div class="bio-value"><a href="hhttps://open.spotify.com/album/47geWD2PbTuFY3z1CNsEDU?si=93c8540b984c4e21" target="_blank" rel="noopener noreferrer">Sayso Says [Che]</a></div></div>
+                    <div class="bio-row"><div class="bio-label">04</div><div class="bio-separator">//</div><div class="bio-value"><a href="https://open.spotify.com/album/47geWD2PbTuFY3z1CNsEDU?si=93c8540b984c4e21" target="_blank" rel="noopener noreferrer">Sayso Says [Che]</a></div></div>
                     <div class="bio-row"><div class="bio-label">05</div><div class="bio-separator">//</div><div class="bio-value"><a href="https://open.spotify.com/album/5xZuxQCT8Ek37AWAZpYg9M?si=FRhEozWJRMuwFps1cdgKsQ" target="_blank" rel="noopener noreferrer">prevalence [karta]</a></div></div>
                 </div>
             </div>
@@ -742,32 +708,6 @@
             toggleBtn.textContent = bioContainer.classList.contains('show-socials') ? '▾' : '▸';
             dynamicallyMorphBoxSize();
         });
-
-        const themeToggle = document.getElementById('theme-toggle');
-        const warningBox = document.getElementById('warning-box');
-        const warnYes = document.getElementById('warn-yes');
-        const warnNo = document.getElementById('warn-no');
-        const body = document.body;
-
-        themeToggle.addEventListener('click', () => {
-            if (body.classList.contains('dark-mode')) {
-                warningBox.classList.add('show');
-            } else {
-                body.classList.remove('light-mode');
-                body.classList.add('dark-mode');
-                themeToggle.textContent = '[dark]';
-            }
-        });
-
-        warnYes.addEventListener('click', () => {
-            body.classList.remove('dark-mode');
-            body.classList.add('light-mode');
-            themeToggle.textContent = '[light]';
-            warningBox.classList.remove('show');
-            setTimeout(dynamicallyMorphBoxSize, 50); 
-        });
-
-        warnNo.addEventListener('click', () => { warningBox.classList.remove('show'); });
 
         const songs = ['tape it.mp3', 'favorite number.mp3', 'facade.mp3'];
         let currentTrackIndex = 0;
@@ -913,7 +853,14 @@
         }
 
         startTrigger.addEventListener('click', triggerGatedEntry);
-        startTrigger.addEventListener('mouseenter', triggerGatedEntry);
+
+        // Music pausing logic for the custom link redirect
+        const aeterLink = document.getElementById('aeter-link');
+        aeterLink.addEventListener('click', () => {
+            if (isPlaying) {
+                togglePlay();
+            }
+        });
     </script>
 
 </body>
