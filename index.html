@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>shize</title>
     <style>
-        /* CSS VARIABLES FOR SMOOTH THEME SHIFTING */
         :root {
             --bg-color: #0c0c0c;
             --container-bg: rgba(12, 12, 12, 0.85);
@@ -17,14 +16,13 @@
             --video-opacity: 0.6;
         }
 
-        /* INVERTED TEXT AND LIGHT THEME CONTRAST COLORS */
         body.light-mode {
             --bg-color: #ffffff; 
             --container-bg: rgba(245, 245, 245, 0.85); 
             --border-color: #e0e0e0; 
-            --text-main: #0c0c0c;       /* Inverted to dark */
-            --text-muted: #555555;      /* Inverted to dark muted */
-            --text-separator: #b0b0b0;   /* Inverted separator */
+            --text-main: #0c0c0c;       
+            --text-muted: #555555;      
+            --text-separator: #b0b0b0;   
             --text-social-label: #777777;
             --video-opacity: 0.35; 
         }
@@ -48,7 +46,6 @@
             transition: background-color 0.8s ease-in-out;
         }
 
-        /* ENTRY SPLASH SCREEN OVERLAY */
         .entry-overlay {
             position: fixed;
             top: 0;
@@ -90,7 +87,6 @@
             pointer-events: none;
         }
 
-        /* DUAL PLAYING BACKGROUND VIDEOS */
         .bg-video {
             position: fixed;
             top: 0;
@@ -107,7 +103,6 @@
         body.dark-mode #bg-video-dark { opacity: var(--video-opacity); }
         body.light-mode #bg-video-light { opacity: var(--video-opacity); }
 
-        /* MAIN CONTAINER */
         .container {
             width: 100%;
             max-width: 400px;
@@ -127,7 +122,6 @@
             transform: translateY(0);
         }
 
-        /* TOP STATUS BAR (TIME & DATE) */
         .status-bar {
             position: absolute;
             top: 14px;
@@ -142,7 +136,6 @@
             transition: color 0.8s ease-in-out;
         }
 
-        /* BOTTOM FLOATING NAVIGATION DOCK */
         .nav-dock {
             position: fixed;
             bottom: 24px;
@@ -176,7 +169,6 @@
             color: var(--text-main); 
         }
 
-        /* INTERACTIVE WARNING & NOTICE OVERLAYS */
         .warning-overlay {
             position: absolute;
             top: 0;
@@ -221,7 +213,6 @@
         #warn-no { color: var(--text-muted); }
         #warn-no:hover { color: var(--text-main); }
 
-        /* MASKED BACKDROP SLIDER TRACK */
         .texture-track {
             position: absolute;
             top: 0;
@@ -245,21 +236,18 @@
             transition: background-image 0.8s ease-in-out;
         }
 
-        /* Default Dark Mode Textures */
         .texture1 { background-image: url('textures/texture1.png'); mix-blend-mode: overlay; opacity: 0.8; }
         .texture2 { background-image: url('textures/texture2.png'); mix-blend-mode: color-burn; opacity: 0; }
         .texture3 { background-image: url('textures/texture3.jpg'); mix-blend-mode: overlay; opacity: 0; }
         .texture4 { background-image: url('textures/texture4.png'); mix-blend-mode: soft-light; opacity: 0.5; }
         .texture5 { background-image: url('textures/texture5.png'); mix-blend-mode: color-dodge; opacity: 0.2; }
 
-        /* Explicit Light Mode Inverted Asset Swaps (Texture doesn't shift, asset file swaps) */
         body.light-mode .texture1 { background-image: url('textures/texture1inverted.png'); }
         body.light-mode .texture2 { background-image: url('textures/texture2inverted.png'); }
         body.light-mode .texture3 { background-image: url('textures/texture3inverted.jpg'); }
         body.light-mode .texture4 { background-image: url('textures/texture4inverted.png'); }
         body.light-mode .texture5 { background-image: url('textures/texture5inverted.png'); }
 
-        /* INTERNAL CONTENT WRAPPER SLIDER SYSTEM */
         .pages-wrapper {
             position: relative;
             width: 100%;
@@ -296,7 +284,6 @@
             pointer-events: none;
         }
 
-        /* GRID CONTENT */
         .bio-grid {
             display: table;
             width: 100%;
@@ -333,7 +320,6 @@
             transition: color 0.8s ease-in-out;
         }
 
-        /* HOVER PFP TRIGGER COORD BASE */
         .name-hover-zone {
             display: inline-block;
             cursor: pointer;
@@ -345,7 +331,6 @@
             color: var(--text-main);
         }
 
-        /* GLOBAL PFP POPUP STYLE */
         #global-pfp-pop {
             position: fixed;
             top: 0;
@@ -367,7 +352,6 @@
             visibility: visible;
         }
 
-        /* STYLED LINKS */
         .bio-value a {
             color: var(--text-muted);
             text-decoration: none;
@@ -378,7 +362,6 @@
             color: var(--text-main);
         }
 
-        /* INTERACTIVE TOGGLE & SOCIALS WITH SMOOTH FADE IN */
         .toggle-btn {
             cursor: pointer;
             display: inline-block;
@@ -407,7 +390,6 @@
             padding-left: 8px;
         }
 
-        /* AGE HOVER SYSTEM */
         .age-value {
             cursor: pointer;
             user-select: none;
@@ -417,14 +399,12 @@
         .age-value:hover .default-text { display: none; }
         .age-value:hover .hover-text { display: inline; color: var(--text-main); }
 
-        /* THEME CONTROLLER INTERACTION */
         #theme-toggle {
             cursor: pointer;
             user-select: none;
             color: var(--text-main);
         }
 
-        /* MUSIC PLAYER STYLING */
         .music-player {
             position: relative;
             z-index: 2;
@@ -463,7 +443,6 @@
             color: var(--text-main); 
         }
 
-        /* DYNAMIC VOLUME INDICATOR WIDGET */
         .volume-widget {
             font-size: 11px;
             color: var(--text-muted);
@@ -477,7 +456,6 @@
             opacity: 1;
         }
 
-        /* ANIMATIONS */
         @keyframes fadeInSocials {
             from { opacity: 0; }
             to { opacity: 1; }
@@ -636,7 +614,6 @@
     <img src="pfp.png" id="global-pfp-pop" alt="pfp">
 
     <script>
-        // Synchronized Multi-Node Status Bar Clock Engine
         const liveTimeNodes = document.querySelectorAll('.live-time');
         const liveDateNodes = document.querySelectorAll('.live-date');
 
@@ -657,7 +634,6 @@
         setInterval(updateStatusBarClock, 1000);
         updateStatusBarClock();
 
-        // Centralized Internal Element Transition Controller
         let activePage = 0;
         const bioPage = document.getElementById('bio-page');
         const albumsPage = document.getElementById('albums-page');
@@ -668,7 +644,6 @@
         const textureTrack = document.getElementById('texture-track');
         let slideCooldown = false;
 
-        // Dynamic Height Structural Morphing Calculation Engine
         function dynamicallyMorphBoxSize() {
             const activePageNode = (activePage === 0) ? bioPage : albumsPage;
             mainContainer.style.height = 'auto';
@@ -699,7 +674,6 @@
         btnHome.addEventListener('click', () => { if(!slideCooldown) { navigateToPage(0); triggerSliderCooldown(); } });
         btnMusic.addEventListener('click', () => { if(!slideCooldown) { navigateToPage(1); triggerSliderCooldown(); } });
 
-        // Outer-Box Wheel Scroller Page Toggler Mechanics
         window.addEventListener('wheel', (e) => {
             if (e.target.closest('.container') || !document.getElementById('entry-screen').classList.contains('hidden')) {
                 return; 
@@ -716,7 +690,6 @@
             }
         });
 
-        // Combined Keydown Input Processing Hook (Spacebar and Navigation Shifts)
         window.addEventListener('keydown', (e) => {
             if (!document.getElementById('entry-screen').classList.contains('hidden')) {
                 return; 
@@ -751,7 +724,6 @@
             }, 600); 
         }
 
-        // Mouse Coordinate Tracking Logic for Global Unconstrained PFP Pop
         const pfpTrigger = document.getElementById('pfp-hover-trigger');
         const pfpTarget = document.getElementById('global-pfp-pop');
 
@@ -762,7 +734,6 @@
         });
         pfpTrigger.addEventListener('mouseleave', () => { pfpTarget.classList.remove('active'); });
 
-        // Socials Accordion Logic
         const toggleBtn = document.getElementById('arrow-toggle');
         const bioContainer = document.getElementById('bio-container');
 
@@ -772,7 +743,6 @@
             dynamicallyMorphBoxSize();
         });
 
-        // Interactive Light / Dark Mode Toggle Logic
         const themeToggle = document.getElementById('theme-toggle');
         const warningBox = document.getElementById('warning-box');
         const warnYes = document.getElementById('warn-yes');
@@ -799,7 +769,6 @@
 
         warnNo.addEventListener('click', () => { warningBox.classList.remove('show'); });
 
-        // Playlist & Audio Logic
         const songs = ['tape it.mp3', 'favorite number.mp3', 'facade.mp3'];
         let currentTrackIndex = 0;
         let isPlaying = false;
@@ -870,7 +839,6 @@
             }
         }
 
-        // Scroll Wheel Volume Control (Scoped inside stationary box space context bounds)
         mainContainer.addEventListener('wheel', (e) => {
             e.preventDefault(); 
             
@@ -901,7 +869,6 @@
 
         initTrack(currentTrackIndex);
 
-        // Core Site Initializer Engine Function
         function executeSiteInitialization() {
             document.body.classList.add('initialized');
             isPlaying = true;
@@ -935,7 +902,6 @@
             }, 600);
         }
 
-        // Splash Gate Entry Trigger Hookups
         const entryScreen = document.getElementById('entry-screen');
         const startTrigger = document.getElementById('start-trigger');
 
