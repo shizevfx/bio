@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>shize</title>
+    <style>
+        /* CSS VARIABLES FOR SMOOTH THEME SHIFTING */
+        :root {
+            --bg-color: #0c0c0c;
+            --container-bg: rgba(12, 12, 12, 0.85);
+            --border-color: #262626;
+            --text-main: #ffffff;
+            --text-muted: #888888;
+            --text-separator: #4a4a4a;
+            --text-social-label: #666666;
+            --video-opacity: 0.6;
+        }
+
+        /* INVERTED TEXT AND LIGHT THEME CONTRAST COLORS */
+        body.light-mode {
+            --bg-color: #ffffff; 
+            --container-bg: rgba(245, 245, 245, 0.85); 
+            --border-color: #e0e0e0; 
+            --text-main: #0c0c0c;       /* Inverted to dark */
+            --text-muted: #555555;      /* Inverted to dark muted */
+            --text-separator: #b0b0b0;   /* Inverted separator */
+            --text-social-label: #777777;
+            --video-opacity: 0.35; 
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'Courier New', monospace;
+            font-size: 12.5px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            transition: background-color 0.8s ease-in-out;
+        }
+
+        /* ENTRY SPLASH SCREEN OVERLAY */
+        .entry-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #0c0c0c;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            z-index: 10000;
+            transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1), visibility 0.8s ease-in-out;
+            user-select: none;
+        }
+
+        .entry-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .start-text {
+            font-size: 15px;
+            color: #888888;
+            cursor: pointer;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+
+        .start-text:hover {
+            color: #ffffff;
+            transform: scale(1.04);
+        }
+
+        .start-subtext {
+            font-size: 10px;
+            color: #4a4a4a;
+            pointer-events: none;
+        }
+
+        /* DUAL PLAYING BACKGROUND VIDEOS */
+        .bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+        }
+
+        body.dark-mode #bg-video-dark { opacity: var(--video-opacity); }
+        body.light-mode #bg-video-light { opacity: var(--video-opacity); }
+
+        /* MAIN CONTAINER */
+        .container {
+            width: 100%;
+            max-width: 400px;
+            padding: 48px 24px 32px 24px; 
+            border: 1px solid var(--border-color); 
+            background-color: var(--container-bg);
+            position: relative;        
+            overflow: hidden;         
+            z-index: 2;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: background-color 0.8s ease-in-out, border-color 0.8s ease-in-out, height 0.6s cubic-bezier(0.25, 1, 0.5, 1), opacity 1s cubic-bezier(0.25, 1, 0.5, 1), transform 1s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        body.initialized .container {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* TOP STATUS BAR (TIME & DATE) */
+        .status-bar {
+            position: absolute;
+            top: 14px;
+            left: 24px;
+            right: 24px;
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+            font-size: 11px;
+            z-index: 5;
+            user-select: none;
+            transition: color 0.8s ease-in-out;
+        }
+
+        /* BOTTOM FLOATING NAVIGATION DOCK */
+        .nav-dock {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            display: flex;
+            gap: 20px;
+            padding: 10px 20px;
+            border: 1px solid var(--border-color);
+            background-color: var(--container-bg);
+            z-index: 1000;
+            opacity: 0;
+            transition: background-color 0.8s ease-in-out, border-color 0.8s ease-in-out, opacity 1s cubic-bezier(0.25, 1, 0.5, 1), transform 1s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        body.initialized .nav-dock {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .nav-item {
+            cursor: pointer;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.3s ease;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: var(--text-main); 
+        }
+
+        /* INTERACTIVE WARNING & NOTICE OVERLAYS */
+        .warning-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #0c0c0c;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease-in-out;
+            user-select: none;
+        }
+
+        .warning-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .warning-text {
+            color: #ff3b3b;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .warning-choices {
+            display: flex;
+            gap: 16px;
+        }
+
+        .warn-btn {
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        #warn-yes { color: #ff3b3b; }
+        #warn-yes:hover { color: var(--text-main); }
+        #warn-no { color: var(--text-muted); }
+        #warn-no:hover { color: var(--text-main); }
+
+        /* MASKED BACKDROP SLIDER TRACK */
+        .texture-track {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: calc(100% + 60px); 
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            transition: transform 0.5s cubic-bezier(0.76, 0, 0.24, 1);
+        }
+
+        .texture-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: 460px 800px; 
+            background-position: left top;
+            pointer-events: none;
+            transition: background-image 0.8s ease-in-out;
+        }
+
+        /* Default Dark Mode Textures */
+        .texture1 { background-image: url('textures/texture1.png'); mix-blend-mode: overlay; opacity: 0.8; }
+        .texture2 { background-image: url('textures/texture2.png'); mix-blend-mode: color-burn; opacity: 0; }
+        .texture3 { background-image: url('textures/texture3.jpg'); mix-blend-mode: overlay; opacity: 0; }
+        .texture4 { background-image: url('textures/texture4.png'); mix-blend-mode: soft-light; opacity: 0.5; }
+        .texture5 { background-image: url('textures/texture5.png'); mix-blend-mode: color-dodge; opacity: 0.2; }
+
+        /* Explicit Light Mode Inverted Asset Swaps (Texture doesn't shift, asset file swaps) */
+        body.light-mode .texture1 { background-image: url('textures/texture1inverted.png'); }
+        body.light-mode .texture2 { background-image: url('textures/texture2inverted.png'); }
+        body.light-mode .texture3 { background-image: url('textures/texture3inverted.jpg'); }
+        body.light-mode .texture4 { background-image: url('textures/texture4inverted.png'); }
+        body.light-mode .texture5 { background-image: url('textures/texture5inverted.png'); }
+
+        /* INTERNAL CONTENT WRAPPER SLIDER SYSTEM */
+        .pages-wrapper {
+            position: relative;
+            width: 100%;
+            z-index: 2;
+        }
+
+        .page-content {
+            width: 100%;
+            transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.76, 0, 0.24, 1);
+        }
+
+        .page-content.active {
+            position: relative;
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: auto;
+        }
+
+        .page-content.hidden-left {
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            transform: translateX(-150%);
+            pointer-events: none;
+        }
+
+        .page-content.hidden-right {
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            transform: translateX(150%);
+            pointer-events: none;
+        }
+
+        /* GRID CONTENT */
+        .bio-grid {
+            display: table;
+            width: 100%;
+            position: relative;
+            z-index: 2;
+        }
+
+        .bio-row {
+            display: table-row;
+        }
+
+        .bio-label {
+            display: table-cell;
+            padding-bottom: 9px;
+            color: var(--text-main);
+            width: 96px;
+            white-space: nowrap;
+            transition: color 0.8s ease-in-out;
+        }
+
+        .bio-separator {
+            display: table-cell;
+            padding-bottom: 9px;
+            color: var(--text-separator);
+            width: 32px;
+            user-select: none;
+            transition: color 0.8s ease-in-out;
+        }
+
+        .bio-value {
+            display: table-cell;
+            padding-bottom: 9px;
+            color: var(--text-muted);
+            transition: color 0.8s ease-in-out;
+        }
+
+        /* HOVER PFP TRIGGER COORD BASE */
+        .name-hover-zone {
+            display: inline-block;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: color 0.2s ease;
+        }
+        
+        .name-hover-zone:hover {
+            color: var(--text-main);
+        }
+
+        /* GLOBAL PFP POPUP STYLE */
+        #global-pfp-pop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 110px; 
+            height: 110px;
+            border: 1px solid var(--text-main); 
+            object-fit: cover;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            z-index: 9999; 
+            transform: translate(15px, 15px); 
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+
+        #global-pfp-pop.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* STYLED LINKS */
+        .bio-value a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .bio-value a:hover {
+            color: var(--text-main);
+        }
+
+        /* INTERACTIVE TOGGLE & SOCIALS WITH SMOOTH FADE IN */
+        .toggle-btn {
+            cursor: pointer;
+            display: inline-block;
+            margin-left: 6px;
+            color: var(--text-separator);
+            user-select: none;
+            transition: color 0.2s ease;
+        }
+
+        .toggle-btn:hover {
+            color: var(--text-main);
+        }
+
+        .social-row {
+            display: none;
+            opacity: 0;
+        }
+
+        #bio-container.show-socials .social-row {
+            display: table-row;
+            animation: fadeInSocials 0.4s ease-in-out forwards;
+        }
+
+        .social-label {
+            color: var(--text-social-label);
+            padding-left: 8px;
+        }
+
+        /* AGE HOVER SYSTEM */
+        .age-value {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .age-value .hover-text { display: none; }
+        .age-value:hover .default-text { display: none; }
+        .age-value:hover .hover-text { display: inline; color: var(--text-main); }
+
+        /* THEME CONTROLLER INTERACTION */
+        #theme-toggle {
+            cursor: pointer;
+            user-select: none;
+            color: var(--text-main);
+        }
+
+        /* MUSIC PLAYER STYLING */
+        .music-player {
+            position: relative;
+            z-index: 2;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px dashed var(--border-color);
+            text-align: center;
+            transition: border-color 0.8s ease-in-out;
+        }
+
+        .player-title {
+            color: var(--text-muted);
+            margin-bottom: 5px;
+            user-select: none;
+        }
+
+        .player-song {
+            color: #ff3b3b; 
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        .player-controls {
+            user-select: none;
+        }
+
+        .control-btn {
+            cursor: pointer;
+            color: var(--text-muted); 
+            margin: 0 4px;
+            display: inline-block;
+            transition: color 0.2s ease;
+        }
+
+        .control-btn:hover {
+            color: var(--text-main); 
+        }
+
+        /* DYNAMIC VOLUME INDICATOR WIDGET */
+        .volume-widget {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 12px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            user-select: none;
+        }
+
+        .volume-widget.show {
+            opacity: 1;
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeInSocials {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="dark-mode">
+
+    <div id="entry-screen" class="entry-overlay">
+        <span id="start-trigger" class="start-text">start</span>
+        <span class="start-subtext">&lt;hover to start&gt;</span>
+    </div>
+
+    <video id="bg-video-light" class="bg-video" src="anim.mp4" autoplay muted loop playsinline></video>
+    <video id="bg-video-dark" class="bg-video" src="anim2.mp4" autoplay muted loop playsinline></video>
+
+    <div class="nav-dock">
+        <div class="nav-item active" id="nav-home" title="Home">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 12 22"/></svg>
+        </div>
+        <div class="nav-item" id="nav-music" title="Albums">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </div>
+    </div>
+
+    <div class="container" id="main-container">
+        
+        <div class="status-bar">
+            <span class="live-time">00:00:00</span>
+            <span class="live-date">00//00//0000</span>
+        </div>
+
+        <div id="warning-box" class="warning-overlay">
+            <div class="warning-text">[warning: flashbang alert]</div>
+            <div class="warning-choices">
+                <span id="warn-yes" class="warn-btn">[yes]</span>
+                <span id="warn-no" class="warn-btn">[no]</span>
+            </div>
+        </div>
+
+        <div id="volume-hint-box" class="warning-overlay">
+            <svg width="24" height="36" viewBox="0 0 24 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom: 12px; color: #ff3b3b;">
+                <rect x="1" y="1" width="22" height="34" rx="11" stroke="currentColor" stroke-width="2"/>
+                <line x1="12" y1="1" x2="12" y2="16" stroke="currentColor" stroke-width="1.5"/>
+                <rect x="10.5" y="6" width="3" height="7" rx="1.5" fill="currentColor">
+                    <animate attributeName="y" values="4;9;4" dur="1.2s" repeatCount="indefinite"/>
+                </rect>
+            </svg>
+            <div class="warning-text" style="font-size: 11px; font-weight: normal; text-align: center; max-width: 80%;">
+                [ use your scroll wheel inside this window to adjust volume ]
+            </div>
+        </div>
+
+        <div class="texture-track" id="texture-track">
+            <div class="texture-layer texture1"></div>
+            <div class="texture-layer texture2"></div>
+            <div class="texture-layer texture3"></div>
+            <div class="texture-layer texture4"></div>
+            <div class="texture-layer texture5"></div>
+        </div>
+
+        <div class="pages-wrapper">
+            
+            <div id="bio-page" class="page-content active">
+                <div class="bio-grid" id="bio-container">
+                    <div class="bio-row">
+                        <div class="bio-label">
+                            name<span class="toggle-btn" id="arrow-toggle">▸</span>
+                        </div>
+                        <div class="bio-separator">//</div>
+                        <div class="bio-value">
+                            <span class="name-hover-zone" id="pfp-hover-trigger">{shize}</span>
+                        </div>
+                    </div>
+
+                    <div class="bio-row social-row">
+                        <div class="bio-label social-label">discord</div>
+                        <div class="bio-separator">//</div>
+                        <div class="bio-value"><a href="" target="_blank" rel="noopener noreferrer">@shizefx</a></div>
+                    </div>
+
+                    <div class="bio-row social-row">
+                        <div class="bio-label social-label">youtube</div>
+                        <div class="bio-separator">//</div>
+                        <div class="bio-value"><a href="https://www.youtube.com/@shizevfx" target="_blank" rel="noopener noreferrer">@shize</a></div>
+                    </div>
+
+                    <div class="bio-row social-row">
+                        <div class="bio-label social-label">tiktok</div>
+                        <div class="bio-separator">//</div>
+                        <div class="bio-value"><a href="https://www.tiktok.com/@shizefxx" target="_blank" rel="noopener noreferrer">@shizefxx</a></div>
+                    </div>
+
+                    <div class="bio-row">
+                        <div class="bio-label">age</div>
+                        <div class="bio-separator">//</div>
+                        <div class="bio-value age-value">
+                            <span class="default-text">{14}</span>
+                            <span class="hover-text">[born 2014]</span>
+                        </div>
+                    </div>
+
+                    <div class="bio-row">
+                        <div class="bio-label">loc</div>
+                        <div class="bio-separator">//</div>
+                        <div class="bio-value">{myanmar}</div>
+                    </div>
+
+                    <div class="bio-row">
+                        <div class="bio-label">vibe</div>
+                        <div class="bio-separator">//</div>
+                        <div class="bio-value">{video editing -- badminton -- studying}</div>
+                    </div>
+
+                    <div class="bio-row">
+                        <div class="bio-label">theme</div>
+                        <div class="bio-separator">//</div>
+                        <div class="bio-value"><span id="theme-toggle">[dark]</span></div>
+                    </div>
+                </div>
+
+                <div class="music-player">
+                    <div class="player-title">now playing</div>
+                    <div class="player-song" id="track-display">tape it</div>
+                    <div class="player-controls">
+                        <span class="control-btn" id="prev-btn">[&lt;]</span>
+                        <span class="control-btn" id="play-btn">[▶]</span>
+                        <span class="control-btn" id="next-btn">[&gt;]</span>
+                    </div>
+                    <div id="volume-widget" class="volume-widget">vol // 10%</div>
+                </div>
+            </div>
+
+            <div id="albums-page" class="page-content hidden-right">
+                <div class="bio-grid">
+                    <div class="bio-row">
+                        <div class="bio-label" style="font-weight: bold; color: #ff3b3b;">albums</div>
+                        <div class="bio-separator">//</div>
+                        <div class="bio-value">{discography}</div>
+                    </div>
+                    
+                    <div class="bio-row"><div class="bio-label">01</div><div class="bio-separator">//</div><div class="bio-value"><a href="https://example.com/virgilio" target="_blank" rel="noopener noreferrer">VIRGILIO [bunii]</a></div></div>
+                    <div class="bio-row"><div class="bio-label">02</div><div class="bio-separator">//</div><div class="bio-value"><a href="https://example.com/bastard" target="_blank" rel="noopener noreferrer">bastard [bunii]</a></div></div>
+                    <div class="bio-row"><div class="bio-label">03</div><div class="bio-separator">//</div><div class="bio-value"><a href="https://example.com/restinbass" target="_blank" rel="noopener noreferrer">REST IN BASS: ENCORE [Che]</a></div></div>
+                    <div class="bio-row"><div class="bio-label">04</div><div class="bio-separator">//</div><div class="bio-value"><a href="https://example.com/saysosays" target="_blank" rel="noopener noreferrer">Sayso Says [Che]</a></div></div>
+                    <div class="bio-row"><div class="bio-label">05</div><div class="bio-separator">//</div><div class="bio-value"><a href="https://example.com/prevalence" target="_blank" rel="noopener noreferrer">prevalence [karta]</a></div></div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <audio id="audio-engine" autoplay></audio>
+
+    <img src="pfp.png" id="global-pfp-pop" alt="pfp">
+
+    <script>
+        // Synchronized Multi-Node Status Bar Clock Engine
+        const liveTimeNodes = document.querySelectorAll('.live-time');
+        const liveDateNodes = document.querySelectorAll('.live-date');
+
+        function updateStatusBarClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            
+            liveTimeNodes.forEach(node => node.textContent = `${hours}:${minutes}:${seconds}`);
+
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const year = now.getFullYear();
+            
+            liveDateNodes.forEach(node => node.textContent = `${day}//${month}//${year}`);
+        }
+        setInterval(updateStatusBarClock, 1000);
+        updateStatusBarClock();
+
+        // Centralized Internal Element Transition Controller
+        let activePage = 0;
+        const bioPage = document.getElementById('bio-page');
+        const albumsPage = document.getElementById('albums-page');
+        const pagesWrapper = document.querySelectorAll('.pages-wrapper')[0];
+        const btnHome = document.getElementById('nav-home');
+        const btnMusic = document.getElementById('nav-music');
+        const mainContainer = document.getElementById('main-container');
+        const textureTrack = document.getElementById('texture-track');
+        let slideCooldown = false;
+
+        // Dynamic Height Structural Morphing Calculation Engine
+        function dynamicallyMorphBoxSize() {
+            const activePageNode = (activePage === 0) ? bioPage : albumsPage;
+            mainContainer.style.height = 'auto';
+            const calculatedHeight = activePageNode.scrollHeight + 80;
+            mainContainer.style.height = `${calculatedHeight}px`;
+        }
+
+        function navigateToPage(pageIndex) {
+            if (pageIndex === activePage) return;
+            activePage = pageIndex;
+            
+            if (activePage === 0) {
+                bioPage.className = "page-content active";
+                albumsPage.className = "page-content hidden-right";
+                btnHome.classList.add('active');
+                btnMusic.classList.remove('active');
+                textureTrack.style.transform = "translateX(0)"; 
+            } else {
+                bioPage.className = "page-content hidden-left";
+                albumsPage.className = "page-content active";
+                btnMusic.classList.add('active');
+                btnHome.classList.remove('active');
+                textureTrack.style.transform = "translateX(-45px)"; 
+            }
+            dynamicallyMorphBoxSize();
+        }
+
+        btnHome.addEventListener('click', () => { if(!slideCooldown) { navigateToPage(0); triggerSliderCooldown(); } });
+        btnMusic.addEventListener('click', () => { if(!slideCooldown) { navigateToPage(1); triggerSliderCooldown(); } });
+
+        // Outer-Box Wheel Scroller Page Toggler Mechanics
+        window.addEventListener('wheel', (e) => {
+            if (e.target.closest('.container') || !document.getElementById('entry-screen').classList.contains('hidden')) {
+                return; 
+            }
+
+            if (slideCooldown) return;
+
+            if (e.deltaY > 0 && activePage === 0) {
+                navigateToPage(1);
+                triggerSliderCooldown();
+            } else if (e.deltaY < 0 && activePage === 1) {
+                navigateToPage(0);
+                triggerSliderCooldown();
+            }
+        });
+
+        // Combined Keydown Input Processing Hook (Spacebar and Navigation Shifts)
+        window.addEventListener('keydown', (e) => {
+            if (!document.getElementById('entry-screen').classList.contains('hidden')) {
+                return; 
+            }
+
+            if (e.code === 'Space' || e.key === ' ') {
+                e.preventDefault(); 
+                togglePlay();
+            }
+
+            if (slideCooldown) return;
+
+            if (e.key === 'ArrowRight' || e.code === 'ArrowRight') {
+                if (activePage === 0) {
+                    navigateToPage(1);
+                    triggerSliderCooldown();
+                }
+            }
+
+            if (e.key === 'ArrowLeft' || e.code === 'ArrowLeft') {
+                if (activePage === 1) {
+                    navigateToPage(0);
+                    triggerSliderCooldown();
+                }
+            }
+        });
+
+        function triggerSliderCooldown() {
+            slideCooldown = true;
+            setTimeout(() => {
+                slideCooldown = false;
+            }, 600); 
+        }
+
+        // Mouse Coordinate Tracking Logic for Global Unconstrained PFP Pop
+        const pfpTrigger = document.getElementById('pfp-hover-trigger');
+        const pfpTarget = document.getElementById('global-pfp-pop');
+
+        pfpTrigger.addEventListener('mouseenter', () => { pfpTarget.classList.add('active'); });
+        pfpTrigger.addEventListener('mousemove', (e) => {
+            pfpTarget.style.left = `${e.clientX}px`;
+            pfpTarget.style.top = `${e.clientY}px`;
+        });
+        pfpTrigger.addEventListener('mouseleave', () => { pfpTarget.classList.remove('active'); });
+
+        // Socials Accordion Logic
+        const toggleBtn = document.getElementById('arrow-toggle');
+        const bioContainer = document.getElementById('bio-container');
+
+        toggleBtn.addEventListener('click', () => {
+            bioContainer.classList.toggle('show-socials');
+            toggleBtn.textContent = bioContainer.classList.contains('show-socials') ? '▾' : '▸';
+            dynamicallyMorphBoxSize();
+        });
+
+        // Interactive Light / Dark Mode Toggle Logic
+        const themeToggle = document.getElementById('theme-toggle');
+        const warningBox = document.getElementById('warning-box');
+        const warnYes = document.getElementById('warn-yes');
+        const warnNo = document.getElementById('warn-no');
+        const body = document.body;
+
+        themeToggle.addEventListener('click', () => {
+            if (body.classList.contains('dark-mode')) {
+                warningBox.classList.add('show');
+            } else {
+                body.classList.remove('light-mode');
+                body.classList.add('dark-mode');
+                themeToggle.textContent = '[dark]';
+            }
+        });
+
+        warnYes.addEventListener('click', () => {
+            body.classList.remove('dark-mode');
+            body.classList.add('light-mode');
+            themeToggle.textContent = '[light]';
+            warningBox.classList.remove('show');
+            setTimeout(dynamicallyMorphBoxSize, 50); 
+        });
+
+        warnNo.addEventListener('click', () => { warningBox.classList.remove('show'); });
+
+        // Playlist & Audio Logic
+        const songs = ['tape it.mp3', 'favorite number.mp3', 'facade.mp3'];
+        let currentTrackIndex = 0;
+        let isPlaying = false;
+        let fadeInterval = null;
+        let userTargetVolume = 0.1; 
+        let volumeTimeout = null;
+
+        const audioEngine = document.getElementById('audio-engine');
+        const trackDisplay = document.getElementById('track-display');
+        const playBtn = document.getElementById('play-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const volumeWidget = document.getElementById('volume-widget');
+
+        function initTrack(index) {
+            audioEngine.src = `songs/${songs[index]}`;
+            trackDisplay.textContent = songs[index].replace('.mp3', '');
+        }
+
+        function startFadeIn() {
+            clearInterval(fadeInterval);
+            audioEngine.volume = 0; 
+            
+            fadeInterval = setInterval(() => {
+                if (audioEngine.volume < userTargetVolume) {
+                    let nextVol = audioEngine.volume + 0.02; 
+                    if (nextVol >= userTargetVolume) {
+                        audioEngine.volume = userTargetVolume;
+                        clearInterval(fadeInterval);
+                        fadeInterval = null; 
+                    } else {
+                        audioEngine.volume = nextVol;
+                    }
+                } else {
+                    audioEngine.volume = userTargetVolume;
+                    clearInterval(fadeInterval);
+                    fadeInterval = null; 
+                }
+            }, 35);
+        }
+
+        function togglePlay() {
+            if (isPlaying) {
+                clearInterval(fadeInterval);
+                fadeInterval = null;
+                audioEngine.pause();
+                playBtn.textContent = '[▶]';
+                isPlaying = false;
+            } else {
+                audioEngine.play().then(() => {
+                    startFadeIn();
+                }).catch(err => console.log("Playback pending interaction..."));
+                playBtn.textContent = '[Ⅱ]';
+                isPlaying = true;
+            }
+        }
+
+        function changeTrack(direction) {
+            currentTrackIndex += direction;
+            if (currentTrackIndex < 0) currentTrackIndex = songs.length - 1;
+            if (currentTrackIndex >= songs.length) currentTrackIndex = 0;
+            
+            initTrack(currentTrackIndex);
+            if (isPlaying) {
+                audioEngine.play().then(() => {
+                    startFadeIn();
+                });
+            }
+        }
+
+        // Scroll Wheel Volume Control (Scoped inside stationary box space context bounds)
+        mainContainer.addEventListener('wheel', (e) => {
+            e.preventDefault(); 
+            
+            if (e.deltaY < 0) {
+                userTargetVolume = Math.min(1.0, userTargetVolume + 0.05); 
+            } else {
+                userTargetVolume = Math.max(0.0, userTargetVolume - 0.05); 
+            }
+            
+            if (isPlaying && !fadeInterval) {
+                audioEngine.volume = userTargetVolume;
+            }
+
+            const volPercent = Math.round(userTargetVolume * 100);
+            volumeWidget.textContent = `vol // ${volPercent}%`;
+            volumeWidget.classList.add('show');
+
+            clearTimeout(volumeTimeout);
+            volumeTimeout = setTimeout(() => {
+                volumeWidget.classList.remove('show');
+            }, 1500);
+        }, { passive: false });
+
+        playBtn.addEventListener('click', togglePlay);
+        prevBtn.addEventListener('click', () => changeTrack(-1));
+        nextBtn.addEventListener('click', () => changeTrack(1));
+        audioEngine.addEventListener('ended', () => changeTrack(1));
+
+        initTrack(currentTrackIndex);
+
+        // Core Site Initializer Engine Function
+        function executeSiteInitialization() {
+            document.body.classList.add('initialized');
+            isPlaying = true;
+            playBtn.textContent = '[Ⅱ]';
+            
+            audioEngine.play().then(() => {
+                startFadeIn();
+            }).catch(err => {
+                isPlaying = false;
+                playBtn.textContent = '[▶]';
+                
+                const forcePlayOnFirstTap = () => {
+                    if (!isPlaying) {
+                        isPlaying = true;
+                        playBtn.textContent = '[Ⅱ]';
+                        audioEngine.play().then(() => startFadeIn()).catch(e => console.log(e));
+                    }
+                    document.body.removeEventListener('click', forcePlayOnFirstTap);
+                };
+                document.body.addEventListener('click', forcePlayOnFirstTap);
+            });
+
+            dynamicallyMorphBoxSize();
+
+            const volumeHintBox = document.getElementById('volume-hint-box');
+            setTimeout(() => {
+                volumeHintBox.classList.add('show');
+                setTimeout(() => {
+                    volumeHintBox.classList.remove('show');
+                }, 2500); 
+            }, 600);
+        }
+
+        // Splash Gate Entry Trigger Hookups
+        const entryScreen = document.getElementById('entry-screen');
+        const startTrigger = document.getElementById('start-trigger');
+
+        function triggerGatedEntry() {
+            if (!entryScreen.classList.contains('hidden')) {
+                entryScreen.classList.add('hidden');
+                executeSiteInitialization();
+            }
+        }
+
+        startTrigger.addEventListener('click', triggerGatedEntry);
+        startTrigger.addEventListener('mouseenter', triggerGatedEntry);
+    </script>
+
+</body>
+</html>
